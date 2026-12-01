@@ -23,8 +23,8 @@ platform-specific limitations.
 - Go (only for the automated setup; `go.mod` asks for 1.26.10)
 
 There are two ways to run the project:
-- **Manual setup:** compile and run each program yourself, in the order of the numbered sections.
-- **Go setup:** let `orchestrator.go` compile and run all the programs for you with one command.
+- **Efective Benchmark** compile and run each program yourself, in the order of the numbered sections.
+- **Go Orchestrator (Developer Testing Tool):** let `orchestrator.go` compile and run all the programs for you with one command.
 
 Every source file is compiled with the same flags:
 ```
@@ -109,12 +109,11 @@ python3 analysis.py
 ```
 
 
-## Go setup (`orchestrator.go`)
+## Orchestrator (Developer Testing Tool)
+The agent was designed as a tool that automates testing the repo pipeline on a developer enviroment;   
+Directory Setup -> Source Code Compilation -> Final Binary Execution -> Data Generation -> Data Analysis
 
-`orchestrator.go` runs the pipeline for you from the repository root: it creates `results/`,
-`results/figs/` and `bin/`, compiles and runs `benchmark.c` and `cache.c` if their files do not exist
-yet, compiles `ecdh`, `mlkem` and `runner`, runs `bin/runner` and finally runs `analysis.py`. If any
-command fails, it prints the error and stops.
+It runs the workflow for you with one command, it creates `results/`, `results/figs/` and `bin/`, compiles and runs `benchmark.c` and `cache.c`,  which generates the enviroment for the benchmark. The orchestrator also, compiles the binaries for `ecdh.c`, `mlkem.c` and `runner.c`, runs `bin/runner` and finally runs `analysis.py`. If any command fails, it prints the error and stops.
 ```
 go run .
 ```
