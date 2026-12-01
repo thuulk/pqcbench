@@ -79,7 +79,7 @@ int run(char* sub_process_name) {
 
 int main(void) {
     
-    for (__uint16_t i = 0; i < 1000; i++) {
+    for (int i = 0; i < 100000; i++) {
         run("bin/ecdh");
         run("bin/mlkem");
     }
