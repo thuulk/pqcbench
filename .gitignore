@@ -2,3 +2,7 @@
 reports/
 bin/*
 results/*
+
+firmware/build/
+firmware/managed_components/
+firmware/sdkconfig.old
