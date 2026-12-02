@@ -6,3 +6,4 @@ results/*
 firmware/build/
 firmware/managed_components/
 firmware/sdkconfig.old
+firmware/eim_config.toml
