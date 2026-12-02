@@ -10,19 +10,64 @@ platform-specific limitations.
 
 ## Requirements
 
-- GNU C Compiler (gcc)
-- OpenSSL 3 development headers (`openssl-devel` on Fedora, `libssl-dev` on Debian / Raspberry Pi OS)
-- cJSON development headers (`cjson-devel` on Fedora, `libcjson-dev` on Debian / Raspberry Pi OS)
-- Python 3 with `pandas`, `numpy` and `matplotlib` (only to analyze the results with `analysis.py`). On a GNU/Linux
-  system, install them with your system's package manager, not `pip` (on Debian / Raspberry Pi OS,
-  `pip` refuses to install into the system Python with `externally-managed-environment`):
-  ```
-  sudo dnf install python3-pandas python3-numpy python3-matplotlib   # Fedora
-  sudo apt install python3-pandas python3-numpy python3-matplotlib   # Debian / Raspberry Pi OS
-  ```
-- Go (only for the automated setup; `go.mod` asks for 1.26.10)
+The project runs on two kinds of platform, and each one needs different dependencies.
 
-There are two ways to run the project:
+### Raspberry Pi 4 (Debian GNU/Linux 13 "trixie", aarch64)
+
+Raspberry Pi OS is Debian with extra packages for the Pi's hardware, so everything below comes from
+`apt`. The same programs also build on a Fedora laptop; the Fedora package names are given next to
+each one.
+
+- GNU C Compiler (`gcc`)
+- OpenSSL 3 development headers (`libssl-dev` on Debian, `openssl-devel` on Fedora)
+- cJSON development headers (`libcjson-dev` on Debian, `cjson-devel` on Fedora)
+  ```
+  sudo apt install gcc libssl-dev libcjson-dev              # Debian / Raspberry Pi OS
+  sudo dnf install gcc openssl-devel cjson-devel            # Fedora
+  ```
+- Python 3 with `pandas`, `numpy` and `matplotlib` (only to analyze the results with `analysis.py`).
+  Install them with the system's package manager, not `pip` (on Debian, `pip` refuses to install
+  into the system Python with `externally-managed-environment`):
+  ```
+  sudo apt install python3-pandas python3-numpy python3-matplotlib   # Debian / Raspberry Pi OS
+  sudo dnf install python3-pandas python3-numpy python3-matplotlib   # Fedora
+  ```
+- Go (only for the orchestrator; `go.mod` asks for 1.26.10). Debian 13's `golang` package is older
+  than that, so on the Pi either install Go from [go.dev/dl](https://go.dev/dl/) or cross-compile
+  the orchestrator on another machine and copy the binary over.
+
+### ESP32 microcontroller (tested on an ESP32-WROOM-32U)
+
+The firmware in `firmware/` is built and flashed from a computer (the host) connected to the board
+by USB. Nothing is installed on the board itself.
+
+- ESP-IDF v6.1, Espressif's development framework. Its installer brings the Xtensa cross-compiler,
+  CMake, Ninja, `esptool` and its own Python environment. Follow
+  [Espressif's get-started guide](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/get-started/index.html);
+  it first asks for these host packages:
+  ```
+  sudo apt install git wget flex bison gperf python3 python3-pip python3-venv cmake ninja-build ccache libffi-dev libssl-dev dfu-util libusb-1.0-0   # Debian
+  sudo dnf install git wget flex bison gperf python3 cmake ninja-build ccache dfu-util libusbx                                                    # Fedora
+  ```
+- wolfSSL, which provides both ECDH P-256 and ML-KEM-768 on the ESP32. It is not installed with
+  `apt` or `dnf`: it is an ESP-IDF component, declared in `firmware/main/idf_component.yml`, and
+  ESP-IDF downloads and compiles it the first time you run `idf.py build` inside `firmware/`.
+- A USB **data** cable (some cables only charge). The board's USB-to-serial chip (CP210x on the
+  WROOM-32U boards) works with the driver already in the Linux kernel; the board shows up as
+  `/dev/ttyUSB0`. Your user must be in the `dialout` group to open that port:
+  ```
+  sudo usermod -aG dialout $USER   # then log out and back in
+  ```
+
+
+## Running on the Raspberry Pi (Debian GNU/Linux)
+
+Everything from here on is the Debian GNU/Linux pipeline: it runs on the Raspberry Pi (and on a
+Fedora laptop for development), not on the ESP32. These programs use Linux features that a
+microcontroller does not have, such as launching processes, reading `/proc` and `/sys`, and writing
+files, so the ESP32 uses its own firmware in `firmware/` instead.
+
+There are two ways to run the project on the Pi:
 - **Efective Benchmark** compile and run each program yourself, in the order of the numbered sections.
 - **Go Orchestrator (Developer Testing Tool):** let `orchestrator.go` compile and run all the programs for you with one command.
 
