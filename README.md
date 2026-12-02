@@ -57,7 +57,6 @@ by USB. Nothing is installed on the board itself.
   sudo dnf install eim-cli
 
   eim install -i v5.5.6 -t esp32
-
   ```
 
   Activating the venv for esp32 operations
@@ -79,7 +78,8 @@ by USB. Nothing is installed on the board itself.
   ```
   idf.py menuconfig
   ```
-  Then you search for Compponent Config -> ESP System Settings -> Main task stack size and set it to 32768 (32 KB)
+  Then you search for Compponent Config -> ESP System Settings -> Main task stack size and set it to 32768 (32 KB). Finally you return to the main menu and dive into Serial flasher config -> Flash size (2 MB) and choose the 4 MB option.
+
 
 
 - wolfSSL, which provides both ECDH P-256 and ML-KEM-768 on the ESP32. It is not installed with
