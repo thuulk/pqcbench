@@ -41,14 +41,47 @@ each one.
 The firmware in `firmware/` is built and flashed from a computer (the host) connected to the board
 by USB. Nothing is installed on the board itself.
 
-- ESP-IDF v6.1, Espressif's development framework. Its installer brings the Xtensa cross-compiler,
+- ESP-IDF v5.5.6, Espressif's development framework. Its installer brings the Xtensa cross-compiler,
   CMake, Ninja, `esptool` and its own Python environment. Follow
-  [Espressif's get-started guide](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/get-started/index.html);
+  [Espressif's Linux setup guide (RPM-based installation via dnf)](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/get-started/linux-setup.html#rpm-based-linux-installation-via-dnf);
   it first asks for these host packages:
   ```
-  sudo apt install git wget flex bison gperf python3 python3-pip python3-venv cmake ninja-build ccache libffi-dev libssl-dev dfu-util libusb-1.0-0   # Debian
-  sudo dnf install git wget flex bison gperf python3 cmake ninja-build ccache dfu-util libusbx                                                    # Fedora
+  sudo tee /etc/yum.repos.d/espressif-eim.repo << 'EOF'
+  [eim]
+  name=ESP-IDF Installation Manager
+  baseurl=https://dl.espressif.com/dl/eim/rpm/$basearch
+  enabled=1
+  gpgcheck=0
+  EOF
+
+  sudo dnf install eim-cli
+
+  eim install -i v5.5.6 -t esp32
+
   ```
+
+  Activating the venv for esp32 operations
+  ```
+  source ~/.espressif/tools/activate_idf_v5.5.6.sh
+  ```
+
+  Mounting the esp32 dependencies into project directory
+  ```
+  cd ~/pqcbench
+  idf.py create-project firmware            
+  cd firmware
+  idf.py set-target esp32                           
+  idf.py add-dependency "wolfssl/wolfssl"            
+  idf.py build
+  ```
+
+  Configuring the RAM memory that esp32 is to use
+  ```
+  idf.py menuconfig
+  ```
+  Then you search for Compponent Config -> ESP System Settings -> Main task stack size and set it to 32768 (32 KB)
+
+
 - wolfSSL, which provides both ECDH P-256 and ML-KEM-768 on the ESP32. It is not installed with
   `apt` or `dnf`: it is an ESP-IDF component, declared in `firmware/main/idf_component.yml`, and
   ESP-IDF downloads and compiles it the first time you run `idf.py build` inside `firmware/`.
